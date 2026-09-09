@@ -1,0 +1,15 @@
+{
+  "realm": "payflow",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "multidigital-wallet-client",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "REDACTED_OLD_BFF_SECRET",
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "protocol": "openid-connect"
+    }
+  ]
+}
