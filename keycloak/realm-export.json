@@ -3,7 +3,7 @@
   "enabled": true,
   "clients": [
     {
-      "clientId": "multidigital-wallet-client",
+      "clientId": "payflow-backend",
       "enabled": true,
       "clientAuthenticatorType": "client-secret",
       "secret": "REDACTED_OLD_BFF_SECRET",
