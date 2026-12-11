@@ -8,7 +8,7 @@
       "clientId": "payflow-backend",
       "enabled": true,
       "clientAuthenticatorType": "client-secret",
-      "secret": "REDACTED_OLD_BFF_SECRET",
+      "secret": "${PAYFLOW_BFF_CLIENT_SECRET}",
       "serviceAccountsEnabled": true,
       "publicClient": false,
       "protocol": "openid-connect"

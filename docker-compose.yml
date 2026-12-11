@@ -61,6 +61,7 @@ services:
       - KC_DB_URL=jdbc:postgresql://payflow-db:5432/keycloak_db
       - KC_DB_USERNAME=${POSTGRES_USER}
       - KC_DB_PASSWORD=${POSTGRES_PASSWORD}
+      - PAYFLOW_BFF_CLIENT_SECRET=${PAYFLOW_BFF_CLIENT_SECRET}
     command: start-dev --import-realm
     volumes:
       - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
