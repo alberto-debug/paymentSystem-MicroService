@@ -16,7 +16,10 @@ export const authService = {
   },
 
   logout: async (): Promise<void> => {
-    window.location.href = `${API_BASE_URL}/logout`;
+    const { logoutUrl } = await apiClient<{ logoutUrl: string }>('/logout', {
+      method: 'POST',
+    });
+    window.location.href = logoutUrl;
   },
 
   redirectToLogin: (): void => {
