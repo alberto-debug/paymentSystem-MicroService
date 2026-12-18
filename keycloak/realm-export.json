@@ -9,9 +9,44 @@
       "enabled": true,
       "clientAuthenticatorType": "client-secret",
       "secret": "${PAYFLOW_BFF_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "http://localhost:8080/login/oauth2/code/keycloak",
+        "http://localhost:3000/login/oauth2/code/keycloak"
+      ],
+      "webOrigins": [
+        "http://localhost:8080",
+        "http://localhost:3000"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      }
+    },
+    {
+      "clientId": "payflow-backend-admin",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KEYCLOAK_ADMIN_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true,
       "publicClient": false,
       "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-payflow-backend-admin",
+      "enabled": true,
+      "serviceAccountClientId": "payflow-backend-admin",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users"
+        ]
+      }
     }
   ]
 }
