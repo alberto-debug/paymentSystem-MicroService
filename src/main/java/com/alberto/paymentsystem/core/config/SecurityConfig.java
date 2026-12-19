@@ -4,6 +4,7 @@ import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -19,6 +20,7 @@ import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepo
 import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -39,9 +41,13 @@ public class SecurityConfig {
     private final ProblemAccessDeniedHandler problemAccessDeniedHandler;
     private final SecurityProperties securityProperties;
     private final JsonMapper jsonMapper;
+    private final StringRedisTemplate stringRedisTemplate;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
+        PublicEndpointRateLimitFilter filter = new PublicEndpointRateLimitFilter(stringRedisTemplate, jsonMapper);
+
         return http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf
@@ -56,6 +62,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/public/**", "/favicon.ico", "/login", "/logout").permitAll()
                         .anyRequest().authenticated()
                 )
+                .addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class)
                 .oauth2Login(oauth2 -> oauth2
                         .authorizationEndpoint(auth -> auth.baseUri("/oauth2/authorization"))
                         .defaultSuccessUrl(securityProperties.frontendUrl() + "/", true)
@@ -80,6 +87,7 @@ public class SecurityConfig {
                         .accessDeniedHandler(problemAccessDeniedHandler)
                 )
                 .build();
+
     }
 
     @Bean

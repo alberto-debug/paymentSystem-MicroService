@@ -57,7 +57,7 @@ public class KeycloakService {
         user.setFirstName(firstName);
         user.setLastName(lastName);
         user.setEnabled(true);
-        user.setEmailVerified(true);
+        user.setEmailVerified(false);
         user.setCredentials(List.of(credential));
 
         try (Response response = usersResource.create(user)){
