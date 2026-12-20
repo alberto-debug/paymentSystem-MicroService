@@ -3,9 +3,9 @@ package com.alberto.paymentsystem.auth.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.Audited;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.envers.Audited;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
