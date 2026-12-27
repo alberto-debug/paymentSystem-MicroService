@@ -1,7 +1,7 @@
 {
   "realm": "payflow",
   "enabled": true,
-  "sslRequired": "NONE",
+  "sslRequired": "${KEYCLOAK_SSL_REQUIRED}",
   "loginTheme": "payflow",
   "clients": [
     {
