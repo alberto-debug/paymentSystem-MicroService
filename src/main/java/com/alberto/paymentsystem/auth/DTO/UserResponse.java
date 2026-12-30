@@ -2,7 +2,7 @@ package com.alberto.paymentsystem.auth.DTO;
 
 import com.alberto.paymentsystem.auth.model.UserStatus;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 public record UserResponse(
@@ -11,6 +11,6 @@ public record UserResponse(
         String email,
         String documentNumber,
         UserStatus status,
-        LocalDateTime createdAt
+        Instant createdAt
 ) {
 }

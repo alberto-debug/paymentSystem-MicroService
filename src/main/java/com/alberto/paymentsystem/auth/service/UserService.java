@@ -23,6 +23,8 @@ public class UserService {
     private final WalletRepository walletRepository;
     private final KeycloakService keycloakService;
     private final TransactionTemplate transactionTemplate;
+    static final private  String DEFAULT_CURRENCY = "USD";
+
 
     public UserResponse register(RegisterUserRequest request) {
 
@@ -51,7 +53,7 @@ public class UserService {
                 user.setUserStatus(UserStatus.PENDING_KYC);
 
                 User persisted = userRepository.save(user);
-                walletRepository.save(new Wallet(persisted));
+                walletRepository.save(new Wallet(persisted, DEFAULT_CURRENCY));
                 return persisted;
             });
 
