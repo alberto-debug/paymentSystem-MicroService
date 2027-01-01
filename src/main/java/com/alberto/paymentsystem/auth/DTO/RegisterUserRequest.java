@@ -1,10 +1,6 @@
 package com.alberto.paymentsystem.auth.DTO;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Past;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
 
@@ -21,6 +17,8 @@ public record RegisterUserRequest(
 
         @NotBlank
         @Size(min = 6, max = 20)
+        @Pattern(regexp = "^[0-9.\\-/]+$",
+                message = "O documento deve conter apenas números e pontuação (., -, /).")
         String documentNumber,
 
         @NotNull
@@ -29,6 +27,8 @@ public record RegisterUserRequest(
 
         @NotBlank
         @Size(min = 8, max = 100)
+        @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).+$",
+                message = "A senha deve conter ao menos uma letra maiúscula, uma minúscula, um número e um caractere especial.")
         String password
 
 ) {

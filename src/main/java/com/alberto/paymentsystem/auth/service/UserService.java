@@ -7,6 +7,7 @@ import com.alberto.paymentsystem.auth.model.UserStatus;
 import com.alberto.paymentsystem.auth.model.Wallet;
 import com.alberto.paymentsystem.auth.repository.UserRepository;
 import com.alberto.paymentsystem.auth.repository.WalletRepository;
+import com.alberto.paymentsystem.core.exception.BusinessException;
 import com.alberto.paymentsystem.core.exception.ResourceConflictException;
 import com.alberto.paymentsystem.infra.KeycloakService;
 import lombok.RequiredArgsConstructor;
@@ -14,19 +15,43 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.ZoneOffset;
+import java.util.Locale;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
+
+    private static final String DEFAULT_CURRENCY = "USD";
 
     private final UserRepository userRepository;
     private final WalletRepository walletRepository;
     private final KeycloakService keycloakService;
     private final TransactionTemplate transactionTemplate;
 
+
     public UserResponse register(RegisterUserRequest request) {
 
-        if (userRepository.existsByEmail(request.email()) || userRepository.existsByDocumentNumber(request.documentNumber())){
+        String normalizedEmail = request.email().trim().toLowerCase(Locale.ROOT);
+        String normalizedDocument = request.documentNumber().replaceAll("\\D", "");
+        String normalizedFullName = request.fullName().trim().replaceAll("\\s+", " ");
+
+        if (normalizedFullName.length() < 3) {
+            throw new BusinessException("Nome completo inválido.");
+        }
+
+        if (normalizedDocument.length() < 6 || normalizedDocument.length() > 20) {
+            throw new BusinessException("Documento inválido.");
+        }
+
+        if (Period.between(request.birthDate(), LocalDate.now(ZoneOffset.UTC)).getYears() < 18){
+            throw new BusinessException("É necessário ter pelo menos 18 anos para abrir conta.");
+        }
+
+        if (userRepository.existsByEmail(normalizedEmail) || userRepository.existsByDocumentNumber(normalizedDocument)){
             throw new ResourceConflictException("Não foi possível concluir o cadastro com os dados informados.");
         }
 
@@ -34,9 +59,9 @@ public class UserService {
 
         try {
             keycloakId = keycloakService.createUser(
-                    request.email(),
-                    request.email(),
-                    request.fullName(),
+                    normalizedEmail,
+                    normalizedEmail,
+                    normalizedFullName,
                     request.password()
             );
 
@@ -44,14 +69,14 @@ public class UserService {
             User savedUser = transactionTemplate.execute(status -> {
                 User user = new User();
                 user.setKeycloakId(finalKeycloakId);
-                user.setEmail(request.email());
-                user.setFullName(request.fullName());
-                user.setDocumentNumber(request.documentNumber());
+                user.setEmail(normalizedEmail);
+                user.setFullName(normalizedFullName);
+                user.setDocumentNumber(normalizedDocument);
                 user.setBirthDate(request.birthDate());
                 user.setUserStatus(UserStatus.PENDING_KYC);
 
                 User persisted = userRepository.save(user);
-                walletRepository.save(new Wallet(persisted));
+                walletRepository.save(new Wallet(persisted, DEFAULT_CURRENCY));
                 return persisted;
             });
 

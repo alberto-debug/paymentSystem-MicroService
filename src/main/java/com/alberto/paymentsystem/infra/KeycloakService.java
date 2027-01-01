@@ -1,7 +1,7 @@
 package com.alberto.paymentsystem.infra;
 
-import com.alberto.paymentsystem.auth.model.User;
-import com.alberto.paymentsystem.core.config.KeycloakAdminConfig;
+import com.alberto.paymentsystem.core.exception.ExternalServiceException;
+import com.alberto.paymentsystem.core.exception.ResourceConflictException;
 import jakarta.ws.rs.core.Response;
 import lombok.RequiredArgsConstructor;
 import org.keycloak.admin.client.CreatedResponseUtil;
@@ -42,13 +42,15 @@ public class KeycloakService {
         credential.setValue(password);
         credential.setTemporary(false);
 
-        String firstName = fullName;
+        String trimmedName = fullName == null ? "" : fullName.trim();
+        String firstName = trimmedName;
         String lastName = "";
 
-        if (fullName != null && fullName.trim().contains(" ")){
-            int firstSpaceIndex= fullName.trim().indexOf(" ");
-            firstName = fullName.substring(0, firstSpaceIndex).trim();
-            lastName = fullName.substring(firstSpaceIndex).trim();
+        int firstSpaceIndex= trimmedName.indexOf(" ");
+
+        if (firstSpaceIndex > 0){
+            firstName = trimmedName.substring(0, firstSpaceIndex);
+            lastName = trimmedName.substring(firstSpaceIndex + 1).trim();
         }
 
         UserRepresentation user = new UserRepresentation();
@@ -64,10 +66,10 @@ public class KeycloakService {
             if (response.getStatus() == Response.Status.CREATED.getStatusCode()){
                 return CreatedResponseUtil.getCreatedId(response);
             } else if (response.getStatus() == Response.Status.CONFLICT.getStatusCode()) {
-                throw new RuntimeException("Usuário ou e-mail já existe no Keycloak.");
+                throw new ResourceConflictException("Não foi possível concluir o cadastro com os dados informados.");
 
             } else {
-                throw new RuntimeException("Erro ao criar usuário no Keycloak. Status: "
+                throw new ExternalServiceException("Erro ao criar usuário no Keycloak. Status: "
                         + response.getStatus() + " - " + response.getStatusInfo());
             }
 
@@ -86,7 +88,7 @@ public class KeycloakService {
         try {
             keycloak.realm(realm).users().get(keycloakId).remove();
         } catch (Exception e) {
-            throw new RuntimeException("Erro ao compensar/deletar usuário no Keycloak: " + e.getMessage(), e);
+            throw new ExternalServiceException("Erro ao compensar/deletar usuário no Keycloak: " + e.getMessage(), e);
 
         }
     }

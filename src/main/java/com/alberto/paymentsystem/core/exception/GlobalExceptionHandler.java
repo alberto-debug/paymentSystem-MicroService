@@ -1,6 +1,7 @@
 package com.alberto.paymentsystem.core.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.net.URI;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
@@ -51,11 +53,41 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail dataIntegrityViolation(DataIntegrityViolationException ex){
+        if (ex.getMostSpecificCause() instanceof SQLException sqlEx
+                && "23505".equals(sqlEx.getSQLState())) {
+            log.warn("Violação de unicidade no banco (SQLState 23505)");
+
+
+            ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                    "Não foi possível concluir a operação devido a um conflito de dados.");
+            problemDetail.setTitle("Conflito de recurso");
+            problemDetail.setType(URI.create("https://api.paymentsystem.com/errors/conflict"));
+            problemDetail.setProperty("timestamp", Instant.now());
+            return problemDetail;
+        }
+        return handleGenericException(ex);
+    }
+
     @ExceptionHandler(BusinessException.class)
     public ProblemDetail handleBusiness(BusinessException ex){
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
         problem.setTitle("Regra de negócio violada");
         problem.setType(URI.create("https://api.paymentsystem.com/errors/business-rule"));
+        problem.setProperty("timestamp", Instant.now());
+        return problem;
+    }
+
+    @ExceptionHandler(ExternalServiceException.class)
+    public ProblemDetail handleExternalService(ExternalServiceException ex) {
+        log.error("Falha na integração com serviço externo", ex);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_GATEWAY,
+                "Serviço temporariamente indisponível. Tente novamente em instantes."
+        );
+        problem.setTitle("Erro de integração externa");
+        problem.setType(URI.create("https://api.paymentsystem.com/errors/external-service"));
         problem.setProperty("timestamp", Instant.now());
         return problem;
     }
